@@ -193,6 +193,16 @@ class ChatFireBaseController extends GetxController {
       double localFileSize, String thumbUrl,
       {String filePath = ""}) async {
     final prefs = await SharedPreferences.getInstance();
+    final List<String> blockedList =
+        prefs.getStringList('blocked_teachers') ?? [];
+    if (blockedList.contains(teacherId.toString())) {
+      Get.showSnackbar(const GetSnackBar(
+        message: 'This user is blocked. Unblock in settings to send messages.',
+        duration: Duration(seconds: 2),
+      ));
+      return;
+    }
+
     final String studentId = prefs.getString('breffini_student_id') ?? "0";
     final message = ChatMessageModel(
       studentId: studentId,
@@ -209,11 +219,6 @@ class ChatFireBaseController extends GetxController {
     final chatCollectionPath = _getChatCollectionPath(teacherId, studentId);
 
     await _firestore.collection(chatCollectionPath).add(message.toMap());
-
-    // // Refresh messages to include the new message
-    // fetchMessages(
-    //   teacherId,
-    // );
   }
 
   Future<String> uploadFileAndSendMessage(String messageText, String teacherId,
@@ -240,22 +245,44 @@ class ChatFireBaseController extends GetxController {
   }
 
   Future<void> updateLog(String messageText, String extraData) async {
-    DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
-    AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
-    final prefs = await SharedPreferences.getInstance();
-    final String studentId = prefs.getString('breffini_student_id') ?? "0";
-    final message = {
-      "studentId": studentId,
-      "studentName": PrefUtils().getStudentName(),
-      "errorMsg": messageText,
-      "extraData": extraData,
-      "time": DateTime.now().toString(),
-      "modelName": androidInfo.model,
-      "osVersion": androidInfo.version.release,
-      'sdkInt': androidInfo.version.sdkInt.toString(), // API Level (e.g. 26)
-      'manufacturer': androidInfo.manufacturer, // e.g. Samsung
-    };
+    try {
+      final DeviceInfoPlugin deviceInfo = DeviceInfoPlugin();
+      String modelName = "Unknown";
+      String osVersion = "Unknown";
+      String sdkOrBuild = "Unknown";
+      String manufacturer = "Unknown";
 
-    await _firestore.collection("studentLog").add(message);
+      if (Platform.isAndroid) {
+        AndroidDeviceInfo androidInfo = await deviceInfo.androidInfo;
+        modelName = androidInfo.model;
+        osVersion = androidInfo.version.release;
+        sdkOrBuild = androidInfo.version.sdkInt.toString();
+        manufacturer = androidInfo.manufacturer;
+      } else if (Platform.isIOS) {
+        IosDeviceInfo iosInfo = await deviceInfo.iosInfo;
+        modelName = iosInfo.utsname.machine;
+        osVersion = iosInfo.systemVersion;
+        sdkOrBuild = iosInfo.systemName;
+        manufacturer = "Apple";
+      }
+
+      final prefs = await SharedPreferences.getInstance();
+      final String studentId = prefs.getString('breffini_student_id') ?? "0";
+      final message = {
+        "studentId": studentId,
+        "studentName": PrefUtils().getStudentName(),
+        "errorMsg": messageText,
+        "extraData": extraData,
+        "time": DateTime.now().toString(),
+        "modelName": modelName,
+        "osVersion": osVersion,
+        "sdkInt": sdkOrBuild,
+        "manufacturer": manufacturer,
+      };
+
+      await _firestore.collection("studentLog").add(message);
+    } catch (e) {
+      print('Error updating log: $e');
+    }
   }
 }

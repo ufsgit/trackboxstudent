@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/colors_res.dart';
 import 'widgets/verification_widgets.dart';
+import 'package:anandhu_s_application4/presentation/profile/privacy_policy_page.dart';
+import 'package:anandhu_s_application4/presentation/profile/terms_and_conditions_page.dart';
 import 'dart:io';
 
 class LoginHomePage extends StatefulWidget {
@@ -84,24 +86,56 @@ class _LoginHomePageState extends State<LoginHomePage> {
                       },
                       text: 'Use Phone or Email',
                     ),
-                    const SizedBox(height: 24),
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.center,
-                    //   children: [
-                    //     logoWidget(
-                    //       image: 'assets/images/fb_logo.png',
-                    //       onTap: () async {
-                    //         // await _loginController.signInWithFacebook();
-                    //       },
-                    //     ),
-                    //     const SizedBox(width: 16),
-                    //     if (Platform.isIOS)
-                    //       logoWidget(
-                    //         image: 'assets/images/apple_logo.png',
-                    //         onTap: () {},
-                    //       ),
-                    //   ],
-                    // ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          Text(
+                            'By signing in, you agree to our ',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 11,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => const TermsAndConditionsPage());
+                            },
+                            child: const Text(
+                              'Terms',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            ' & ',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 11,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Get.to(() => const PrivacyPolicyPage());
+                            },
+                            child: const Text(
+                              'Privacy Policy',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),

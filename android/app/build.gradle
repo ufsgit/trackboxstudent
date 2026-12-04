@@ -72,8 +72,6 @@ android {
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
-        setProperty("archivesBaseName", "Breffini_student_$versionName.$flutter.versionCode")
-
     }
 
     buildTypes {
@@ -84,14 +82,14 @@ android {
                 signingConfig signingConfigs.debug
             }
 
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
 //            minifyEnabled false
 //            buildConfigField 'Boolean', 'enableCrashlytics', 'false'
 //            versionNameSuffix ".19"
             signingConfig signingConfigs.debug
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
 //            firebaseCrashlytics {
 //                // If you don't need crash reporting for your debug build,
@@ -104,6 +102,10 @@ android {
     lintOptions {
         checkReleaseBuilds false
     }
+}
+
+base {
+    archivesName = "Breffini_student_${flutterVersionName}.${flutterVersionCode}"
 }
 
 flutter {

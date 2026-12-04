@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 import 'package:anandhu_s_application4/core/colors_res.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anandhu_s_application4/core/utils/extentions.dart';
 import 'package:anandhu_s_application4/core/utils/file_utils.dart';
 import 'package:anandhu_s_application4/http/aws_upload.dart';
@@ -9,6 +10,7 @@ import 'package:anandhu_s_application4/http/http_urls.dart';
 import 'package:anandhu_s_application4/http/socket_io.dart';
 import 'package:anandhu_s_application4/presentation/chat_screen/controller/chat_controller.dart';
 import 'package:anandhu_s_application4/presentation/chat_screen/controller/chat_firebase_controller.dart';
+import 'package:anandhu_s_application4/presentation/chat_screen/controller/moderation_service.dart';
 import 'package:anandhu_s_application4/presentation/chat_screen/image_view_screen.dart';
 import 'package:anandhu_s_application4/presentation/chat_screen/models/chat_message_model.dart';
 import 'package:anandhu_s_application4/presentation/chat_screen/models/student_chat_model.dart';
@@ -103,6 +105,8 @@ class _ChatFireBaseScreenState extends State<ChatFireBaseScreen> {
     setState(() {
       _isInitialLoadComplete = true;
     });
+
+    ModerationService.fetchBlockedUsers();
 
     await chatController.fetchMessages(widget.isHod
         ? (widget.courseId.toString() + 'Hod')
@@ -306,6 +310,233 @@ class _ChatFireBaseScreenState extends State<ChatFireBaseScreen> {
     } finally {
       chatController.updateDownloadProgress(index, 0);
     }
+  }
+
+  /// Shows a bottom sheet to let the student report a teacher's message
+  /// via POST /student/Report_Message.
+  Future<void> _showReportMessageDialog(ChatMessageModel messageModel) async {
+    final List<String> reportReasons = [
+      'Inappropriate content',
+      'Harassment or bullying',
+      'Spam or irrelevant content',
+      'Offensive language',
+      'Other',
+    ];
+
+    String? selectedReason;
+    bool isSubmitting = false;
+    String? validationError;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return SafeArea(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(sheetContext).viewInsets.bottom + 20,
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Report Message',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: ColorResources.colorgrey700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Select a reason for reporting this message.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13,
+                        color: ColorResources.colorgrey500,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...reportReasons.map((reason) {
+                      return RadioListTile<String>(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          reason,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            color: ColorResources.colorgrey700,
+                          ),
+                        ),
+                        value: reason,
+                        groupValue: selectedReason,
+                        activeColor: ColorResources.colorBlue500,
+                        onChanged: isSubmitting
+                            ? null
+                            : (value) {
+                                setSheetState(() {
+                                  selectedReason = value;
+                                  validationError = null;
+                                });
+                              },
+                      );
+                    }).toList(),
+                    if (validationError != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        validationError!,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12,
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: selectedReason == null
+                              ? ColorResources.colorBlue500.withOpacity(0.55)
+                              : ColorResources.colorBlue500,
+                          disabledBackgroundColor:
+                              ColorResources.colorBlue500.withOpacity(0.55),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: isSubmitting
+                            ? null
+                            : () async {
+                                if (selectedReason == null) {
+                                  setSheetState(() {
+                                    validationError =
+                                        'Please select a reason before submitting.';
+                                  });
+                                  return;
+                                }
+                                setSheetState(() {
+                                  isSubmitting = true;
+                                  validationError = null;
+                                });
+                                try {
+                                  final rawPath =
+                                      messageModel.filePath ?? '';
+                                  final fullPath = rawPath.isEmpty
+                                      ? ''
+                                      : (rawPath.startsWith('http')
+                                          ? rawPath
+                                          : '${HttpUrls.imgBaseUrl}$rawPath');
+                                  final senderId =
+                                      (messageModel.userId != null &&
+                                              messageModel.userId!.isNotEmpty)
+                                          ? messageModel.userId!
+                                          : widget.teacherId.toString();
+                                  final senderName =
+                                      (messageModel.senderName != null &&
+                                              messageModel
+                                                  .senderName!.isNotEmpty)
+                                          ? messageModel.senderName!
+                                          : widget.teacherName;
+
+                                  final result =
+                                      await ModerationService.reportMessage(
+                                    messageDocId: messageModel.docId ?? '',
+                                    messageContent:
+                                        messageModel.chatMessage ?? '',
+                                    messageFilePath: fullPath,
+                                    senderId: senderId,
+                                    senderName: senderName,
+                                    isStudentSender:
+                                        messageModel.isStudent ?? false,
+                                    teacherId: widget.teacherId,
+                                    courseId: widget.courseId,
+                                    reason: selectedReason!,
+                                  );
+
+                                  if (result.success) {
+                                    if (ctx.mounted) {
+                                      Navigator.of(ctx).pop();
+                                    }
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            result.message,
+                                            style: GoogleFonts.plusJakartaSans(
+                                                fontSize: 13),
+                                          ),
+                                          backgroundColor:
+                                              ColorResources.colorBlue500,
+                                          behavior: SnackBarBehavior.floating,
+                                          duration:
+                                              const Duration(seconds: 3),
+                                        ),
+                                      );
+                                    }
+                                  } else {
+                                    setSheetState(() {
+                                      isSubmitting = false;
+                                      validationError = result.message;
+                                    });
+                                  }
+                                } catch (e) {
+                                  setSheetState(() {
+                                    isSubmitting = false;
+                                    validationError =
+                                        'Failed to submit report. Please try again.';
+                                  });
+                                  log('Error reporting message: $e');
+                                }
+                              },
+                        child: isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2),
+                              )
+                            : Text(
+                                'Submit Report',
+                                style: GoogleFonts.plusJakartaSans(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   String _formatDateHeader(DateTime date) {
@@ -522,7 +753,11 @@ class _ChatFireBaseScreenState extends State<ChatFireBaseScreen> {
                                                             : CrossAxisAlignment
                                                                 .start,
                                                         children: [
-                                                          Container(
+                                                          GestureDetector(
+                                                            onLongPress: (messageModel.isStudent == false)
+                                                                ? () => _showReportMessageDialog(messageModel)
+                                                                : null,
+                                                            child: Container(
                                                             padding:
                                                                 const EdgeInsets
                                                                     .all(5.0),
@@ -834,7 +1069,7 @@ class _ChatFireBaseScreenState extends State<ChatFireBaseScreen> {
                                                                   ),
                                                               ],
                                                             ),
-                                                          ),
+                                                          )), // end GestureDetector
                                                           Text(
                                                             messageModel
                                                                 .formattedTime,
@@ -911,6 +1146,68 @@ class _ChatFireBaseScreenState extends State<ChatFireBaseScreen> {
             padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom),
             child: Obx(() {
+              if (ModerationService.blockedTeacherIds
+                  .contains(widget.teacherId.toString())) {
+                return Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    border: Border(
+                      top: BorderSide(color: Colors.red.shade100),
+                    ),
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: Row(
+                      children: [
+                        Icon(Icons.block, color: Colors.red[700], size: 20),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'You have blocked ${widget.teacherName}.',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.red[900],
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            final res = await ModerationService.unblockUser(
+                              teacherId: widget.teacherId,
+                            );
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    res.message,
+                                    style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13),
+                                  ),
+                                  backgroundColor: res.success
+                                      ? ColorResources.colorBlue500
+                                      : Colors.redAccent,
+                                  behavior: SnackBarBehavior.floating,
+                                ),
+                              );
+                            }
+                          },
+                          child: Text(
+                            'Unblock',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.red[700],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
               return buildMessageSection(
                 isVoiceMessage: chatController.isVoiceMessage.value,
                 isRecording: chatController.isRecording.value,

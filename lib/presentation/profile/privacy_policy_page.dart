@@ -32,7 +32,7 @@ class PrivacyPolicyPage extends StatelessWidget {
         ),
         titleSpacing: 0,
         title: Text(
-          'Our Privacy Policy',
+          'Privacy Policy',
           style: GoogleFonts.plusJakartaSans(
             color: ColorResources.colorgrey700,
             fontSize: 16,
@@ -51,80 +51,64 @@ class PrivacyPolicyContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(16.0),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Text(
-            //   'Privacy Policy',
-            //   style: TextStyle(
-            //     fontSize: 24.0,
-            //     fontWeight: FontWeight.bold,
-            //   ),
-            // ),
-            SizedBox(height: 16.0),
             Container(
-              decoration: BoxDecoration(color: ColorResources.colorgrey100),
+              decoration: BoxDecoration(
+                color: ColorResources.colorgrey100,
+                borderRadius: BorderRadius.circular(12),
+              ),
               width: Get.width,
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Text(
                   'Effective Date: January 30, 2026\n\n'
-                  'Welcome to our Privacy Policy. Your privacy is critically important to us.\n\n'
-                  'We are committed to safeguarding the privacy of our website visitors; this policy sets out how we will treat your personal information.\n\n'
-                  '1. **Information We Collect**\n'
-                  'We may collect, store, and use the following kinds of personal data:\n'
-                  '   - Information about your computer and your visits to and use of this website (e.g., your IP address, geographical location, browser type, referral source, length of visit, and page views).\n'
-                  '   - Information that you provide to us when you register with our website (e.g., your email address).\n'
-                  '   - Information that you provide to us for the purpose of subscribing to our email notifications and/or newsletters (e.g., your name and email address).\n'
-                  '   - Any other information that you choose to send to us.\n\n'
-                  '2. **Using Your Personal Data**\n'
-                  'Personal data submitted to us through our website will be used for the purposes specified in this privacy policy or in relevant parts of the website.\n'
-                  'We may use your personal information to:\n'
-                  '   - Administer the website and improve your browsing experience.\n'
-                  '   - Send you email notifications that you have specifically requested.\n'
-                  '   - Send you our email newsletter, if you have requested it (you can inform us at any time if you no longer require the newsletter).\n'
-                  '   - Deal with inquiries and complaints made by or about you relating to the website.\n'
-                  '   - Keep the website secure and prevent fraud.\n\n'
-                  '3. **Disclosures**\n'
-                  'We may disclose your personal information to any of our employees, officers, agents, suppliers, or subcontractors as reasonably necessary for the purposes set out in this privacy policy.\n'
-                  'In addition, we may disclose your personal information:\n'
-                  '   - To the extent that we are required to do so by law.\n'
-                  '   - In connection with any legal proceedings or prospective legal proceedings.\n'
-                  '   - In order to establish, exercise, or defend our legal rights (including providing information to others for the purposes of fraud prevention and reducing credit risk).\n'
-                  '   - To the purchaser (or prospective purchaser) of any business or asset that we are (or are contemplating) selling.\n\n'
-                  '4. **Security of Your Personal Data**\n'
-                  'We will take reasonable technical and organizational precautions to prevent the loss, misuse, or alteration of your personal information.\n'
-                  'We will store all the personal information you provide on secure servers.\n'
-                  'Information relating to electronic transactions entered into via this website will be protected by encryption technology.\n\n'
-                  '5. **Your Rights**\n'
-                  'You may instruct us to provide you with any personal information we hold about you.\n'
-                  'Provision of such information will be subject to:\n'
-                  '   - The payment of a fee (currently fixed at £10).\n'
-                  '   - The supply of appropriate evidence of your identity.\n'
-                  'We may withhold personal information that you request to the extent permitted by law.\n\n'
-                  '6. **Cookies**\n'
-                  'Our website uses cookies. A cookie is a file containing an identifier (a string of letters and numbers) that is sent by a web server to a web browser and is stored by the browser.\n'
-                  'The identifier is then sent back to the server each time the browser requests a page from the server.\n'
-                  'Cookies may be either "persistent" cookies or "session" cookies. A persistent cookie will be stored by a web browser and will remain valid until its set expiry date, unless deleted by the user before the expiry date.\n'
-                  'A session cookie, on the other hand, will expire at the end of the user session, when the web browser is closed.\n'
-                  'Cookies do not typically contain any information that personally identifies a user, but personal information that we store about you may be linked to the information stored in and obtained from cookies.\n\n'
-                  '7. **Changes to This Privacy Policy**\n'
-                  'We may update this privacy policy from time to time by posting a new version on our website.\n'
-                  'You should check this page occasionally to ensure you are happy with any changes.\n'
-                  'We may notify you of significant changes to this privacy policy by email.\n\n'
-                  '8. **Contact Us**\n'
-                  'If you have any questions about this privacy policy or our treatment of your personal data, please write to us by email to www.Trackbox.com.',
+                  'Welcome to Happy English. Your privacy is of the utmost importance to us. This Privacy Policy outlines how we collect, use, disclose, and protect your personal information when you use the Happy English mobile application.\n\n'
+                  '1. Information We Collect\n'
+                  'We collect information necessary to provide and enhance our educational services:\n'
+                  '• Account Information: Name, email address, phone number, and student profile details.\n'
+                  '• Educational & Activity Data: Course progress, attendance records, study assignments, test scores, and feedback.\n'
+                  '• User Content: Profile photos, speech practice audio recordings, assignment submissions, and in-app chat communications with mentors and study groups.\n'
+                  '• Device Information: Device model, operating system version, and app performance logs for error troubleshooting.\n\n'
+                  '2. How We Use Your Information\n'
+                  'We use the information collected to:\n'
+                  '• Deliver live courses, recorded materials, assignments, and educational assessments.\n'
+                  '• Facilitate mentor-student chat and educational discussions.\n'
+                  '• Track student progress, attendance, and generate academic performance reports.\n'
+                  '• Provide customer support and resolve technical issues.\n'
+                  '• Ensure community safety, moderate abusive behaviour, and prevent fraud.\n\n'
+                  '3. Data Sharing & Disclosures\n'
+                  'We do not sell your personal data. We only share information with trusted service providers who assist in operating the app (e.g., cloud storage and authentication services) under strict confidentiality agreements.\n'
+                  'We may also disclose information if required by applicable law or to protect user safety.\n\n'
+                  '4. Data Security & Storage\n'
+                  'We implement industry-standard administrative, technical, and physical security measures to protect your personal data against unauthorized access, loss, alteration, or disclosure.\n\n'
+                  '5. Account Deletion & Data Retention\n'
+                  'In compliance with Apple App Store policies and privacy laws:\n'
+                  '• You can delete your account at any time directly inside the app by going to Profile > Account & Security > Delete My Account.\n'
+                  '• Upon account deletion, all associated personal data, course progress, and profile information are permanently removed from our active databases.\n'
+                  '• If you need assistance with data deletion, you can contact our support team at info@happyenglish.app.\n\n'
+                  '6. Children\'s Privacy\n'
+                  'We do not knowingly collect personal data from children under the age of 13 without verifiable parental or institutional consent.\n\n'
+                  '7. Changes to This Privacy Policy\n'
+                  'We may update this Privacy Policy periodically. Continued use of the app after changes constitutes your agreement to the revised policy.\n\n'
+                  '8. Contact Support\n'
+                  'For questions or requests concerning your privacy and personal data, please contact us:\n'
+                  'Email: info@happyenglish.app\n'
+                  'Website: https://happyenglish.app',
                   style: TextStyle(
                     fontSize: 14,
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w400,
                     fontFamily: 'Plus Jakarta Sans',
                     color: ColorResources.colorgrey700,
+                    height: 1.6,
                   ),
                 ),
               ),
             ),
+            SizedBox(height: 32.0),
           ],
         ),
       ),

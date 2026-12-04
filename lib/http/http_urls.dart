@@ -118,7 +118,6 @@ class HttpUrls {
   static String getVideoAttendance = '/course/Get_VideoAttendance';
   static String getAppPosters = '/Get_AppPosters';
 
-<<<<<<< HEAD
   // User & Message Reporting / Blocking
   static String reportUser = '/student/Report_User';
   static String reportMessage = '/student/Report_Message';
@@ -126,8 +125,4 @@ class HttpUrls {
   static String unblockUser = '/student/Unblock_User';
   static String getBlockedUsers(String studentId) =>
       '/student/Get_Blocked_Users/$studentId';
-=======
-  //Block user
-  static String blockuser = '/user/Update_User_Block_Status';
->>>>>>> 216681c557005053ca1850054bee4163ef7463b0
 }
