@@ -87,6 +87,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
+<<<<<<< HEAD
 	<string>Happy English requires camera access to take profile photos and capture assignments.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Happy English requires microphone access so you can record English speaking practice, submit audio assignments, and send voice messages in chat.</string>
@@ -94,6 +95,15 @@
 	<string>Happy English requires permission to save study resources, certificates, and learning materials to your photo library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Happy English requires photo library access so you can upload profile pictures, share assignment solutions, and attach study notes.</string>
+=======
+	<string>This app requires camera access to take photos for updating your profile picture and capturing images to submit in assignments and chat.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires microphone access to record and send voice messages in chat, practice spoken English lessons, and submit audio assessments.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>This app requires permission to save downloaded certificates, study notes, and educational materials directly to your photo library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires access to your photo library to select and upload images for your profile picture, assignments, and chat discussions.</string>
+>>>>>>> 216681c557005053ca1850054bee4163ef7463b0
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UIBackgroundModes</key>
