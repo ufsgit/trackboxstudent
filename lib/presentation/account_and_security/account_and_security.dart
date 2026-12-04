@@ -1,5 +1,6 @@
 import 'package:anandhu_s_application4/core/app_export.dart';
 import 'package:anandhu_s_application4/core/colors_res.dart';
+import 'package:anandhu_s_application4/presentation/account_and_security/blocked_users_page.dart';
 import 'package:anandhu_s_application4/presentation/login/login_controller.dart';
 import 'package:anandhu_s_application4/presentation/profile/controller/profile_controller.dart';
 import 'package:anandhu_s_application4/presentation/profile/edit_profile.dart';
@@ -55,6 +56,10 @@ class AccountAndSecurityView extends StatelessWidget {
             onTap: () => Get.to(() => EditProfileScreen()),
             title: 'Edit Profile',
           ),
+          ListButton(
+            onTap: () => Get.to(() => const BlockedUsersPage()),
+            title: 'Blocked Users',
+          ),
           // ListButton(
           //   onTap: () {},
           //   title: 'Reset Password',
@@ -91,6 +96,7 @@ class AccountAndSecurityView extends StatelessWidget {
                     foregroundColor: Colors.white,
                     backgroundColor: Color(0XFFEB4141)),
                 onPressed: () {
+                  Get.back();
                   profileController.deleteAccount();
                 },
                 child: Text('Delete Account'),

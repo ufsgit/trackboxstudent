@@ -1,6 +1,6 @@
 class HttpUrls {
   static String baseUrl = 'https://happyenglishapi.ufstech.co.in';
-  //static String baseUrl = 'https://1hm3rdfr-3515.inc1.devtunnels.ms/';
+//  static String baseUrl = 'https://2jw4dwnj-3515.inc1.devtunnels.ms/';
 
   static String chatBaseUrl = baseUrl + "/chatbot";
   static String imgBaseUrl =
@@ -117,4 +117,12 @@ class HttpUrls {
   static String saveVideoAttendance = '/course/Save_VideoAttendance';
   static String getVideoAttendance = '/course/Get_VideoAttendance';
   static String getAppPosters = '/Get_AppPosters';
+
+  // User & Message Reporting / Blocking
+  static String reportUser = '/student/Report_User';
+  static String reportMessage = '/student/Report_Message';
+  static String blockUser = '/student/Block_User';
+  static String unblockUser = '/student/Unblock_User';
+  static String getBlockedUsers(String studentId) =>
+      '/student/Get_Blocked_Users/$studentId';
 }
