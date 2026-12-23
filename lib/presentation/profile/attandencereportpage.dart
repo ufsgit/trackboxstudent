@@ -171,16 +171,116 @@ class _AttendanceReportScreenState extends State<AttendanceReportScreen> {
               }
 
               if (_controller.errorMessage.value.isNotEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(32.v),
-                    child: Text(
-                      _controller.errorMessage.value,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: Colors.red,
-                      ),
-                      textAlign: TextAlign.center,
+                return Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(16.v),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(12.v),
+                    border: Border.all(
+                      color: Colors.red.shade200,
+                      width: 1,
                     ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: Colors.red.shade700,
+                            size: 22.v,
+                          ),
+                          SizedBox(width: 8.v),
+                          Expanded(
+                            child: Text(
+                              _controller.errorMessage.value,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: Colors.red.shade800,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (_controller.errorApiName.value.isNotEmpty) ...[
+                        SizedBox(height: 10.v),
+                        Text(
+                          "API Name",
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: Colors.red.shade900,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 2.v),
+                        SelectableText(
+                          _controller.errorApiName.value,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ],
+                      if (_controller.errorId.value.isNotEmpty) ...[
+                        SizedBox(height: 8.v),
+                        Text(
+                          "Error ID",
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: Colors.red.shade900,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 2.v),
+                        SelectableText(
+                          _controller.errorId.value,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: Colors.red.shade900,
+                          ),
+                        ),
+                      ],
+                      if (_controller.errorResponse.value.isNotEmpty) ...[
+                        SizedBox(height: 10.v),
+                        Text(
+                          "API Response",
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: Colors.red.shade900,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 4.v),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(10.v),
+                          decoration: BoxDecoration(
+                            color: appTheme.whiteA700,
+                            borderRadius: BorderRadius.circular(8.v),
+                            border: Border.all(
+                              color: Colors.red.shade100,
+                            ),
+                          ),
+                          child: SelectableText(
+                            _controller.errorResponse.value,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.black87,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                        ),
+                      ],
+                      SizedBox(height: 12.v),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: ElevatedButton.icon(
+                          onPressed: _loadAttendance,
+                          icon: const Icon(Icons.refresh, size: 18),
+                          label: const Text("Retry"),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: appTheme.blue800,
+                            foregroundColor: appTheme.whiteA700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }

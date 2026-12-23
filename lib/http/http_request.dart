@@ -64,7 +64,8 @@ class HttpRequest {
   static Future<Response?> httpGetRequest(
       {Map<String, dynamic>? bodyData,
       String endPoint = '',
-      bool showLoader = false}) async {
+      bool showLoader = false,
+      void Function(int? statusCode, dynamic data, String error)? onError}) async {
     final GoogleSignIn _googleSignIn = GoogleSignIn();
     final BreffController avatarController = getx.Get.put(BreffController());
 
@@ -98,6 +99,17 @@ class HttpRequest {
       if (ex is DioException && ex.response != null) {
         debugPrint('❌ [Response Status]: ${ex.response?.statusCode}');
         debugPrint('❌ [Response Data]: ${ex.response?.data}');
+      }
+      if (onError != null) {
+        if (ex is DioException) {
+          onError(
+            ex.response?.statusCode,
+            ex.response?.data,
+            ex.message ?? ex.toString(),
+          );
+        } else {
+          onError(null, null, ex.toString());
+        }
       }
       if (ex.toString().contains('401')) {
         print('CRITICAL: 401 Error. Token: $token');

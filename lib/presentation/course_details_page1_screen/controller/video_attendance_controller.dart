@@ -10,6 +10,9 @@ class VideoAttendanceController extends GetxController {
   var _allAttendanceList = <VideoAttendanceModel>[];  // full unfiltered cache
   var isLoading = false.obs;
   var errorMessage = ''.obs;
+  var errorId = ''.obs;
+  var errorResponse = ''.obs;
+  var errorApiName = ''.obs;
 
   /// Save video attendance when watch threshold is met
   /// Backend only requires Student_ID, Course_ID, Content_ID
@@ -80,6 +83,9 @@ class VideoAttendanceController extends GetxController {
     try {
       isLoading.value = true;
       errorMessage.value = '';
+      errorId.value = '';
+      errorResponse.value = '';
+      errorApiName.value = '';
 
       String endPoint = "${HttpUrls.getVideoAttendance}/$studentId";
 
@@ -93,12 +99,24 @@ class VideoAttendanceController extends GetxController {
       if (queryParams.isNotEmpty) {
         endPoint += '?${queryParams.join('&')}';
       }
+      errorApiName.value = 'GET ${HttpUrls.baseUrl}$endPoint';
+
+      int? capturedStatusCode;
+      dynamic capturedData;
+      String? capturedError;
 
       log('Fetching attendance from: $endPoint');
       await HttpRequest.httpGetRequest(
         endPoint: endPoint,
+        onError: (statusCode, data, error) {
+          capturedStatusCode = statusCode;
+          capturedData = data;
+          capturedError = error;
+        },
       ).then((response) {
         if (response != null && response.statusCode == 200) {
+          capturedStatusCode = response.statusCode;
+          capturedData = response.data;
           final responseData = response.data;
           log('Attendance data received: $responseData');
 
@@ -119,7 +137,12 @@ class VideoAttendanceController extends GetxController {
             // Format 2: Success wrapper
             if (responseData['success'] == true &&
                 responseData['rows'] is List) {
-              dataList = responseData['rows'];
+              final rawRows = responseData['rows'] as List;
+              if (rawRows.isNotEmpty && rawRows[0] is List) {
+                dataList = rawRows[0];
+              } else {
+                dataList = rawRows;
+              }
             } else {
               throw Exception('Unexpected response format');
             }
@@ -129,6 +152,7 @@ class VideoAttendanceController extends GetxController {
 
           try {
             videoAttendanceList.value = dataList
+                .whereType<Map<String, dynamic>>()
                 .map((item) => VideoAttendanceModel.fromJson(item))
                 .toList();
             // Cache the full list for client-side filtering
@@ -144,20 +168,40 @@ class VideoAttendanceController extends GetxController {
             print("❌ Error mapping attendance data: $e");
             log('Error mapping attendance data: $e');
             errorMessage.value = 'Data format error: $e';
+            errorId.value =
+                'Student ID: $studentId | Status: ${response.statusCode ?? 'N/A'}';
+            errorResponse.value = responseData.toString();
           }
 
           isLoading.value = false;
         } else {
+          final statusCode = response?.statusCode ?? capturedStatusCode;
+          final rawData = response?.data ?? capturedData;
           errorMessage.value = 'Failed to load video attendance';
+          errorId.value =
+              'Student ID: $studentId | Status: ${statusCode ?? 'N/A'}';
+          if (rawData != null) {
+            errorResponse.value = rawData.toString();
+          } else if (capturedError != null && capturedError!.isNotEmpty) {
+            errorResponse.value = capturedError!;
+          } else {
+            errorResponse.value = 'No response body received from server';
+          }
           isLoading.value = false;
         }
       }).catchError((error) {
         errorMessage.value = 'Error: $error';
+        errorId.value =
+            'Student ID: $studentId | Status: ${capturedStatusCode ?? 'N/A'}';
+        errorResponse.value =
+            capturedData != null ? capturedData.toString() : error.toString();
         isLoading.value = false;
         print('Error fetching video attendance: $error');
       });
     } catch (e) {
       errorMessage.value = 'Error: $e';
+      errorId.value = 'Student ID: $studentId | Status: N/A';
+      errorResponse.value = e.toString();
       isLoading.value = false;
       print('Exception in getVideoAttendanceByStudentId: $e');
     }
